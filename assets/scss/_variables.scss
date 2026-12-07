@@ -1,0 +1,72 @@
+// breakpoints
+$tablet: 960px;
+$mobile: 760px;
+
+@mixin tablet {
+  @media (max-width: $tablet) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media (max-width: $mobile) {
+    @content;
+  }
+}
+
+// hero empilé (texte en haut, brosses en dessous) : mobile et tablette en portrait
+@mixin stacked {
+  @media (max-width: $mobile), (max-width: $tablet) and (orientation: portrait) {
+    @content;
+  }
+}
+
+// uniquement si l'utilisateur accepte les animations
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// le bord de la goutte et la taille du menu doivent pouvoir s'animer
+@property --edge {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --menu-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  // couleurs de la charte + les 4 teintes de l'édition
+  --midnight: #10191d;
+  --deep-gray: #4b4947;
+  --light: #fbfaf9;
+  --sand: #edece8;
+  --mint: #afded8;
+  --lavender: #d5c7e5;
+  --pastel-blue: #c9dae8;
+  --pastel-pink: #dfc6c9;
+  --line: rgb(16 25 29 / 0.18);
+
+  // espacements
+  --pad: clamp(20px, 4.5vw, 64px);
+  --gap-s: 12px;
+  --gap-m: 24px;
+  --gap-l: 48px;
+  --gap-xl: clamp(48px, 6vw, 86px);
+  --section-y: clamp(80px, 8.25vw, 120px);
+  --radius: 26px;
+
+  // tailles de texte, valeur mobile -> valeur desktop des styles Figma
+  --text-display: clamp(44px, 5.5vw, 80px);
+  --text-h3: clamp(20px, 1.65vw, 24px);
+  --text-body: clamp(16px, 1.25vw, 18px);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --step: 85svh; // hauteur de scroll pour passer d'un slide à l'autre
+}

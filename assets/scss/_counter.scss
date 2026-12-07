@@ -1,0 +1,118 @@
+@use "variables" as *;
+
+// texte + étagère avec les 4 brosses, specs et footer
+
+.counter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 0 var(--gap-l);
+  padding: var(--section-y) var(--pad) 0;
+  background: linear-gradient(var(--light), var(--sand));
+
+  .display {
+    margin: 18px 0 24px;
+  }
+
+  @include tablet {
+    grid-template-columns: 1fr;
+    gap: var(--gap-l);
+  }
+}
+
+.counter-text p:not(.label) {
+  max-width: 460px;
+  margin-bottom: 34px;
+}
+
+.shelf {
+  position: relative;
+  aspect-ratio: 1.25;
+
+  img {
+    position: absolute;
+    bottom: 4%;
+    width: 52%;
+    filter: drop-shadow(0 20px 18px rgb(16 25 29 / 0.15));
+
+    @for $i from 1 through 4 {
+      &:nth-of-type(#{$i}) {
+        left: ($i - 1) * 16%;
+      }
+    }
+  }
+}
+
+.shelf-drop {
+  position: absolute;
+  top: -1.6%;
+  left: 27%;
+  width: 46%;
+  fill: url(#grey-drop);
+}
+
+.specs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 0.9fr 1.45fr; // plus de place pour le nom du produit et les 4 teintes
+  margin-top: 80px;
+  border-top: 1px solid var(--line);
+
+  div {
+    padding: 18px 16px 18px 0;
+  }
+
+  dt {
+    margin-bottom: 4px;
+    color: var(--deep-gray);
+  }
+
+  @include tablet {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0;
+  }
+}
+
+.footer {
+  padding: 0 var(--pad) 28px;
+  background: var(--sand);
+
+  img {
+    width: 150px;
+    height: auto;
+    margin-left: 12px;
+  }
+}
+
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-s);
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--deep-gray);
+}
+
+// les brosses montent sur l'étagère une fois (.is-visible mis par le JS)
+@include motion {
+  .js {
+    .shelf img {
+      opacity: 0;
+      translate: 0 12%;
+      transition: opacity 1s var(--ease), translate 1s var(--ease);
+
+      @for $i from 2 through 4 {
+        &:nth-of-type(#{$i}) {
+          transition-delay: ($i - 1) * 0.08s;
+        }
+      }
+    }
+
+    .counter.is-visible .shelf img {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

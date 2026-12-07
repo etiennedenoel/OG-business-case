@@ -1,0 +1,228 @@
+@use "variables" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+
+  &.has-snap {
+    scroll-snap-type: y proximity;
+  }
+}
+
+@include motion {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--light);
+  color: var(--midnight);
+  font: 400 var(--text-body) / 1.6 "Albert Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+
+  &.menu-open {
+    overflow: hidden;
+  }
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+// pas d'animation si l'utilisateur l'a demandé
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+// utilitaires
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 50;
+  top: 12px;
+  left: 12px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--midnight);
+  color: var(--light);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+// textes
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-size: var(--text-display);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+
+  .thin {
+    display: block;
+    font-weight: 100;
+  }
+}
+
+.caps {
+  text-transform: uppercase;
+}
+
+// bouton : label midnight + rond avec la goutte
+
+.button {
+  display: inline-flex;
+  gap: 4px;
+  color: var(--light);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    .button-label {
+      padding: 0 31px;
+    }
+
+    .button-label::after {
+      transform: translateX(400%) rotate(27deg);
+      transition: transform 0.9s var(--ease);
+    }
+
+    .button-fill {
+      transform: scale(1);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .button-label {
+      box-shadow: 0 0 0 3px var(--light), 0 0 0 5px var(--midnight);
+    }
+  }
+}
+
+.button-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 28px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--midnight);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transition: padding 0.5s var(--ease);
+
+  // le reflet qui traverse au survol
+  &::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: 0;
+    width: 30%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgb(251 250 249 / 0.35), transparent);
+    transform: translateX(-150%) rotate(27deg);
+  }
+
+  @include mobile {
+    font-size: 16px;
+  }
+}
+
+.button-drop {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--midnight);
+
+  svg {
+    width: 15px;
+    height: 20px;
+    fill: var(--light);
+    overflow: visible;
+  }
+}
+
+// la goutte se remplit au survol
+.button-fill {
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+  transition: transform 0.5s var(--ease);
+}

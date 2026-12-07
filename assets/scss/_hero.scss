@@ -1,0 +1,494 @@
+@use "sass:list";
+@use "variables" as *;
+
+// le bord gauche de la goutte, en vw par rapport à --edge, de haut en bas
+$edge-curve: (
+  (9, 0), (8.2, 5), (7.2, 10.5), (6.1, 16.5), (4.9, 22.8), (3.7, 29.4), (2.5, 36.1),
+  (1.5, 42.9), (0.7, 49.7), (0.2, 56.4), (0, 62.9), (0.1, 69.4), (0.4, 75.4), (1, 80.8),
+  (1.7, 85.7), (2.6, 89.9), (3.6, 93.4), (4.8, 96.2), (6.1, 98.3), (7.5, 99.6), (9, 100)
+);
+
+// $side: 1 = le slide arrive par la droite, -1 = par la gauche (quand on remonte)
+@function drop-edge($side) {
+  $start: 100%;
+  $sign: "+";
+  @if $side == -1 {
+    $start: 0;
+    $sign: "-";
+  }
+  $points: list.append((), $start 0, comma);
+  @each $x, $y in $edge-curve {
+    $points: list.append($points, calc(var(--edge) #{$sign} #{$x}vw) ($y * 1%), comma);
+  }
+  @return polygon(list.append($points, $start 100%, comma));
+}
+
+.hero {
+  position: relative;
+}
+
+// points d'arrêt du scroll snap, un par slide
+.hero-stops {
+  display: none;
+
+  span {
+    position: absolute;
+    left: 0;
+    height: 1px;
+    scroll-snap-align: start;
+
+    @for $i from 2 through 5 {
+      &:nth-child(#{$i}) {
+        top: calc(#{$i - 1} * var(--step));
+      }
+    }
+  }
+}
+
+// slides (sans JS : les uns sous les autres)
+
+.slide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(100svh, 640px);
+  padding: 110px var(--pad) 150px;
+  overflow: hidden;
+  background: var(--shade, var(--light));
+
+  // voile de la teinte sur la photo, côté texte
+  &:not(.slide-all)::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(90deg,
+      var(--shade) 34%,
+      color-mix(in srgb, var(--shade) 80%, transparent) 55%,
+      color-mix(in srgb, var(--shade) 52%, transparent));
+  }
+}
+
+.slide-all {
+  background: linear-gradient(90deg, var(--light), var(--sand));
+}
+
+.slide-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+
+.slide-drop {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 6vw;
+  height: 88%;
+  width: auto;
+  fill: url(#glass-drop);
+  transform: translateY(-50%);
+}
+
+.drop-grey {
+  right: 11vw;
+  height: 84%;
+  fill: url(#grey-drop);
+}
+
+// bande de lumière à 27°
+.sweep {
+  position: absolute;
+  z-index: 1;
+  top: -30%;
+  left: 62%;
+  width: 11vw;
+  height: 160%;
+  background: linear-gradient(90deg, transparent, rgb(251 250 249 / 0.7), transparent);
+  transform: rotate(27deg);
+  pointer-events: none;
+}
+
+.slide-brush {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 8vw;
+  height: min(78%, 54vw);
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 20px 18px rgb(16 25 29 / 0.15));
+  transform: translateY(-50%);
+}
+
+// les 4 brosses du premier slide
+.slide-fan {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 0.3vw;
+  width: min(51vw, 82svh);
+  aspect-ratio: 736 / 430;
+  transform: translateY(-50%);
+
+  img {
+    position: absolute;
+    top: 0;
+    width: 58.4%;
+    filter: drop-shadow(0 20px 18px rgb(16 25 29 / 0.15));
+
+    &:nth-child(2) { left: 13.9%; }
+    &:nth-child(3) { left: 27.7%; }
+    &:nth-child(4) { left: 41.6%; }
+  }
+}
+
+.slide-content {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: var(--gap-m);
+  justify-items: start;
+  max-width: min(640px, 46vw);
+
+  .display {
+    max-width: 620px;
+  }
+}
+
+.slide-text {
+  max-width: 500px;
+
+  .slide:not(.slide-all) & {
+    max-width: 460px;
+  }
+}
+
+.slide-credit {
+  position: absolute;
+  z-index: 3;
+  top: 84px;
+  right: var(--pad);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--deep-gray);
+}
+
+.hero-controls {
+  display: none;
+}
+
+// hero piloté par le scroll (classe ajoutée par script.js)
+
+.hero.is-driven {
+  height: calc(100svh + 4 * var(--step));
+
+  .hero-stops {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  // le contenu reste collé en haut pendant qu'on scrolle
+  .hero-stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  // tous les slides dans la même cellule, seul l'actif est visible
+  .slide {
+    grid-area: 1 / 1;
+    min-height: 0;
+    height: 100svh;
+    visibility: hidden;
+
+    &.is-active {
+      z-index: 2;
+      visibility: visible;
+    }
+
+    &.is-leaving {
+      z-index: 1;
+      visibility: visible;
+    }
+  }
+
+  .hero-controls {
+    position: absolute;
+    z-index: 5;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 22px;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+}
+
+// le nouveau slide arrive derrière le bord de la goutte
+
+.slide.is-entering {
+  animation: reveal-from-right 0.9s var(--ease) both;
+  clip-path: drop-edge(1);
+
+  &.from-left {
+    animation-name: reveal-from-left;
+    clip-path: drop-edge(-1);
+  }
+
+  .slide-content > * {
+    animation: rise 0.8s var(--ease) both;
+
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i}) {
+        animation-delay: 0.12s + $i * 0.08s;
+      }
+    }
+  }
+
+  .slide-brush,
+  .slide-fan {
+    animation: brush-in 1s 0.1s var(--ease) both;
+  }
+
+  .sweep {
+    animation: sweep 1.4s 0.2s var(--ease) both;
+  }
+}
+
+@keyframes reveal-from-right {
+  from { --edge: 100%; }
+  to { --edge: -12vw; }
+}
+
+@keyframes reveal-from-left {
+  from { --edge: 0%; }
+  to { --edge: calc(100% + 12vw); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(30px); }
+}
+
+@keyframes brush-in {
+  from { opacity: 0; translate: 6vw 0; }
+}
+
+@keyframes sweep {
+  from { opacity: 0; translate: -30vw 0; }
+}
+
+// puces (drop frames) et ligne de scroll
+
+.bullets {
+  display: flex;
+  align-items: end;
+  gap: 16px; // les noms (Pastel Blue, Pastel Pink) se touchaient
+}
+
+.bullet {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--midnight);
+  cursor: pointer;
+
+  svg {
+    width: 82px;
+    height: 66px;
+    overflow: visible;
+    transform-origin: 50% 100%;
+    transition: transform 0.5s var(--ease);
+  }
+
+  .label {
+    opacity: 0.55;
+    transition: opacity 0.3s;
+  }
+
+  image {
+    transition: transform 0.5s var(--ease);
+  }
+
+  // la tête de la brosse sort un peu plus de la goutte
+  &:hover image {
+    transform: translateY(-6px);
+  }
+
+  &[aria-selected="true"] {
+    svg {
+      transform: scale(1.18);
+    }
+
+    .label {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .label {
+      opacity: 1;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}
+
+.bullet-drop {
+  fill: url(#bullet-drop);
+}
+
+.bullet-all use {
+  fill: none;
+  stroke: var(--midnight);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// se remplit avec la progression (--progress mis par le JS)
+.scroll-line {
+  width: 80px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(16 25 29 / 0.15);
+
+  &::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--midnight);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+}
+
+// mobile et tablette en portrait : texte en haut, brosse en dessous
+// la brosse est dans le flux et prend juste la place qui reste, elle ne passe plus sous le texte
+
+@include stacked {
+  .slide {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--gap-m);
+    padding: 100px var(--pad) 120px;
+
+    &:not(.slide-all)::before {
+      background: linear-gradient(180deg,
+        var(--shade) 40%,
+        color-mix(in srgb, var(--shade) 50%, transparent));
+    }
+  }
+
+  .slide-content {
+    order: -1;
+    max-width: 600px;
+  }
+
+  .slide-brush {
+    position: relative;
+    top: auto;
+    right: auto;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: 70% 100%;
+    transform: none;
+  }
+
+  .slide-fan {
+    position: relative;
+    top: auto;
+    right: auto;
+    flex: 1 1 0;
+    min-height: 0;
+    align-self: center;
+    width: auto;
+    max-width: 100%;
+    transform: none;
+
+    // les brosses restent en bas si la place est plus haute que large
+    img {
+      top: auto;
+      bottom: 0;
+    }
+  }
+
+  .slide-drop,
+  .drop-grey {
+    top: auto;
+    bottom: 60px;
+    right: -20vw;
+    height: 70%;
+    transform: none;
+  }
+
+  .slide-credit {
+    top: auto;
+    bottom: 92px;
+    left: var(--pad);
+    right: var(--pad);
+    font-size: 10px;
+    text-align: right;
+  }
+}
+
+@include mobile {
+  .slide {
+    padding: 96px 20px 110px;
+  }
+
+  // sur téléphone le texte d'intro prend la place des brosses, il est repris dans "The story"
+  .slide-all .slide-text {
+    display: none;
+  }
+
+  .slide-credit {
+    bottom: 86px;
+  }
+
+  .bullets {
+    gap: 4px;
+  }
+
+  .bullet {
+    svg {
+      width: 58px;
+      height: 48px;
+    }
+
+    // les noms restent lisibles pour les lecteurs d'écran
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .scroll-hint {
+    display: none;
+  }
+}

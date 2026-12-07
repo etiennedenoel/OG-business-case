@@ -1,0 +1,221 @@
+@use "variables" as *;
+
+// la brosse au centre et ses 6 atouts autour, sur fond midnight
+
+.why {
+  background: var(--midnight);
+  color: var(--light);
+}
+
+.why-stage {
+  padding: 100px var(--pad) 60px;
+}
+
+.why-head {
+  .label {
+    color: rgb(251 250 249 / 0.6);
+  }
+
+  .display {
+    margin-top: 18px;
+  }
+
+  .thin {
+    display: inline;
+
+    @include tablet {
+      display: block;
+    }
+  }
+}
+
+// cqw = % de la largeur de .anatomy, pour garder les points sur la brosse
+.anatomy {
+  position: relative;
+  width: min(100%, 1260px, (100svh - 300px) * 2);
+  aspect-ratio: 2;
+  margin: 40px auto 0;
+  container-type: inline-size;
+}
+
+.anatomy-drop {
+  position: absolute;
+  top: 2.4%;
+  left: 35.5%;
+  width: 29%;
+  fill: rgb(251 250 249 / 0.06);
+}
+
+.anatomy-brush {
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  aspect-ratio: 1;
+
+  img {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.45));
+    transition: opacity 0.5s;
+
+    &.is-shown {
+      opacity: 1;
+    }
+  }
+}
+
+// --x et --y dans le HTML = position du point sur la brosse
+.feature {
+  --width: clamp(200px, 23cqw, 290px);
+  --left: 80.5cqw;
+  position: absolute;
+  top: var(--y);
+  left: var(--left);
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: 2px 12px;
+  width: var(--width);
+  transform: translateY(-50%);
+
+  // entre 960 et 1200px les textes sortaient de l'écran sur les côtés
+  @media (max-width: 1200px) {
+    --width: clamp(170px, 20cqw, 240px);
+  }
+  transition: opacity 0.5s, translate 0.5s var(--ease);
+
+  // icônes un peu plus grandes pour qu'elles restent nettes
+  img {
+    grid-row: span 2;
+    width: 48px;
+    height: 48px;
+  }
+
+  // textes qui suivent la largeur de la brosse, sinon ils se chevauchent sur les écrans plus bas
+  h3 {
+    font-size: clamp(15px, 1.9cqw, 24px);
+    line-height: 1.25;
+  }
+
+  p {
+    font-size: clamp(13px, 1.4cqw, 18px);
+    line-height: 1.45;
+    color: rgb(251 250 249 / 0.7);
+  }
+
+  // le point sur la brosse et le trait jusqu'au texte
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+  }
+
+  &::before {
+    left: calc(var(--x) * 1cqw - var(--left) - 6px);
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--light);
+    box-shadow: 0 0 0 6px rgb(251 250 249 / 0.18);
+    transition: scale 0.4s var(--ease);
+  }
+
+  &::after {
+    height: 1px;
+    background: rgb(251 250 249 / 0.5);
+    transition: scale 0.5s 0.1s var(--ease);
+  }
+}
+
+.feature-left {
+  --left: calc(20cqw - var(--width));
+
+  &::after {
+    left: calc(21cqw - var(--left));
+    width: calc(var(--x) * 1cqw - 21cqw);
+    transform-origin: right;
+  }
+}
+
+.feature-right::after {
+  left: calc(var(--x) * 1cqw - var(--left));
+  width: calc(79cqw - var(--x) * 1cqw);
+  transform-origin: left;
+}
+
+// desktop : section épinglée, les atouts apparaissent un par un (.is-driven et .is-on mis par le JS)
+
+.why.is-driven {
+  height: 300svh;
+
+  .why-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .feature-left {
+    --from: 20px;
+  }
+
+  .feature:not(.is-on) {
+    opacity: 0;
+    translate: var(--from, -20px) 0;
+
+    &::before,
+    &::after {
+      scale: 0;
+    }
+  }
+}
+
+// tablette et mobile : une simple liste sous la brosse
+
+@include tablet {
+  .anatomy {
+    width: 100%;
+    aspect-ratio: auto;
+    container-type: normal;
+  }
+
+  .anatomy-drop {
+    left: 25%;
+    width: 50%;
+  }
+
+  .anatomy-brush {
+    position: relative;
+    left: 10%;
+    width: 80%;
+  }
+
+  .features {
+    display: grid;
+  }
+
+  .feature {
+    position: static;
+    width: auto;
+    padding: 14px 0;
+    border-top: 1px solid rgb(251 250 249 / 0.14);
+    transform: none;
+
+    h3 {
+      font-size: var(--text-h3);
+    }
+
+    p {
+      font-size: var(--text-body);
+    }
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+}

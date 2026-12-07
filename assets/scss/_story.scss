@@ -1,0 +1,166 @@
+@use "variables" as *;
+
+// texte + beats à gauche, collage de photos à droite
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: var(--gap-xl);
+  align-items: center;
+  min-height: 100svh;
+  padding: 104px var(--pad) 56px;
+
+  .display {
+    margin: 18px 0 40px;
+  }
+
+  @include tablet {
+    grid-template-columns: 1fr;
+    gap: var(--gap-l);
+    min-height: 0;
+    padding: 90px var(--pad) 60px;
+  }
+}
+
+.beats {
+  border-top: 1px solid var(--line);
+
+  li {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 20px;
+    padding: 16px 0 18px;
+    border-bottom: 1px solid var(--line);
+
+    // en dessous de 1200px la colonne de texte devient trop étroite à côté du titre
+    @media (max-width: 1200px) {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: 1.3;
+  }
+
+  p {
+    color: var(--deep-gray);
+  }
+}
+
+.collage {
+  position: relative;
+  height: min(740px, calc(100svh - 160px));
+  min-height: 440px;
+
+  figure {
+    position: absolute;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  figcaption {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    font-size: 12px;
+    text-align: right;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--light);
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+  }
+
+  @include tablet {
+    height: 112vw;
+    max-height: 640px;
+    min-height: 0;
+  }
+
+  @include mobile {
+    figcaption {
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      font-size: 10px;
+    }
+  }
+}
+
+// la goutte dans le coin en haut à gauche, pour qu'on la reconnaisse (pointe visible)
+.collage-drop {
+  position: absolute;
+  top: 2%;
+  left: -6%;
+  width: 46%;
+  fill: url(#grey-drop);
+}
+
+.big-photo {
+  top: 0;
+  right: 0;
+  width: 78%;
+  height: 86%;
+  isolation: isolate; // la lumière reste dans la photo, sous la petite image
+
+  // reflet plus doux, fondu dans la photo
+  .sweep {
+    left: 30%;
+    width: 22%;
+    mix-blend-mode: soft-light;
+  }
+}
+
+// bord light de 8px + ombre, comme dans le design
+.small-photo {
+  z-index: 1;
+  left: 0;
+  bottom: 0;
+  width: 42%;
+  height: 46%;
+  border: 8px solid var(--light);
+  box-shadow: 0 30px 60px rgb(16 25 29 / 0.18);
+
+  img {
+    transform: scaleX(-1);
+  }
+}
+
+// les photos s'ouvrent une fois quand la section arrive (.is-visible mis par le JS)
+// la petite s'ouvre avec son bord ; l'inset négatif à la fin laisse passer l'ombre
+@include motion {
+  .js {
+    .collage figure {
+      transition: clip-path 1.3s var(--ease);
+    }
+
+    .big-photo {
+      clip-path: inset(100% 0 0 0 round var(--radius));
+    }
+
+    .collage .small-photo {
+      clip-path: inset(0 100% 0 0 round var(--radius));
+      transition-delay: 0.3s;
+      translate: 0 var(--shift, 0); // petit décalage au scroll
+    }
+
+    .story.is-visible {
+      .big-photo {
+        clip-path: inset(0 round var(--radius));
+      }
+
+      .small-photo {
+        clip-path: inset(-60px -60px -100px -60px round var(--radius));
+      }
+    }
+  }
+}
